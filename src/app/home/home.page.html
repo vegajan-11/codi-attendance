@@ -1,0 +1,150 @@
+<ion-header>
+  <ion-toolbar>
+    <!-- <ion-title>Attendance</ion-title> -->
+    <!-- Selected Event Banner -->
+    @if (currentEvent) {
+    <ion-card color="primary" (click)="setFullScreen()">
+      <div class="event-title-container">
+        <h2 class='event-title'>{{ currentEvent.title }}</h2>
+        <div>
+          <p>
+            {{ currentEvent.date | date:'mediumDate' }}
+            • {{ currentEvent.time }}
+          </p>
+          <ion-button size="small" fill="outline" color="light" (click)="showEventModal = true">
+            Change Event
+          </ion-button>
+        </div>
+      </div>
+    </ion-card>
+    } @else if (events.length === 0) {
+    <!-- No events today -->
+    <ion-card color="warning">
+      <ion-card-content class="ion-text-center">
+        <h2>No Events Today</h2>
+        <p>Please check the calendar for upcoming events.</p>
+      </ion-card-content>
+    </ion-card>
+    } @else {
+    <!-- Multiple events today, ask user to select -->
+    <ion-card color="warning">
+      <ion-card-content class="ion-text-center">
+        <h2>Multiple Events Today</h2>
+        <ion-button size="small" color="dark" (click)="showEventModal = true">
+          Select Event
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+    }
+
+
+    <!-- Search Input -->
+    @if (currentEvent) {
+    <ion-item>
+      <ion-input   #searchInput [type]="inputType" label="Scan RFID or Enter Name" label-placement="floating"
+        (ionInput)="onType($event)" (keyup.enter)="onEnter()" [(ngModel)]="searchText">
+      </ion-input>
+    </ion-item>
+    }
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+
+  <!-- Autocomplete Dropdown -->
+  <ion-list *ngIf="searchResults.length > 0" class="autocomplete-list">
+    <ion-item *ngFor="let m of searchResults" button (click)="selectMember(m)">
+      <ion-avatar slot="start">
+        <img [src]="m.photoUrl || 'assets/default-avatar.png'" />
+      </ion-avatar>
+      <ion-label>
+        <h2>{{ m.firstName }} {{ m.lastName }}</h2>
+        <p *ngIf="m.rfid">RFID: {{ m.rfid }}</p>
+      </ion-label>
+    </ion-item>
+  </ion-list>
+
+  <!-- Button to select/change event -->
+
+
+ <!-- Attendance Logs Grid -->
+<ion-grid>
+  <ion-row>
+    @for (log of (attendanceLogs$ | async); track log) {
+      <ion-col>
+        <ion-card class="member-card">
+          <ion-avatar class="member-avatar">
+            <img [src]="log.photoUrl || 'assets/default-avatar.png'" />
+          </ion-avatar>
+          <ion-label>
+            <h2>{{ log.name }}</h2>
+            <p>{{ log.timeIn | date:'shortTime' }}</p>
+          </ion-label>
+        </ion-card>
+      </ion-col>
+    }
+  </ion-row>
+</ion-grid>
+
+  @if(welcomeMessage) {
+  <!-- Welcome Toast -->
+  <div class="custom-toast-center animate-toast"> 
+    <ion-avatar>
+      <img [src]="currentMember?.photoUrl || 'assets/default-avatar.png'" />
+    </ion-avatar>
+    <div>
+      <h2 class="member-name"> {{ currentMember?.name }}</h2>
+      <p>Time In: {{ currentMember?.timeIn | date:'shortTime' }}</p>
+      <h2 class="welcome">WELCOME</h2>
+    </div>
+  </div>}
+  <!-- Welcome Modal -->
+  <!-- <ion-modal [isOpen]="showWelcomeModal" (didDismiss)="showWelcomeModal = false">
+    <ng-template>
+      <ion-content class="ion-padding ion-text-center">
+        <ion-avatar style="margin: auto;">
+          <img [src]="currentMember?.photoUrl || 'assets/default-avatar.png'" />
+        </ion-avatar>
+        <h2>Welcome {{ currentMember?.name }}</h2>
+        <p>Time In: {{ currentMember?.timeIn | date:'shortTime' }}</p>
+      </ion-content>
+    </ng-template>
+  </ion-modal> -->
+
+  <!-- Event Select Modal -->
+  <!-- Event Selection Modal -->
+  <ion-modal [isOpen]="showEventModal" (didDismiss)="showEventModal = false">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>Select Event</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="showEventModal = false">Close</ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content class="ion-padding">
+        <ion-list>
+          @for (event of events; track event) {
+          <ion-item button (click)="selectEvent(event)">
+            <ion-label>
+              <h2>{{ event.title }}</h2>
+              <p>
+                {{ event.date | date:'mediumDate' }}
+                • {{ event.time }}
+              </p>
+              @if (event.description) {
+              <p>{{ event.description }}</p>
+              }
+            </ion-label>
+          </ion-item>
+          }
+        </ion-list>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+
+
+
+</ion-content>
